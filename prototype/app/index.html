@@ -45,7 +45,12 @@
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 12px;
     }
-    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
     input, select, button {
       width: 100%;
       padding: 9px 11px;
@@ -61,7 +66,12 @@
       font-weight: 600;
       cursor: pointer;
     }
-    button:hover { opacity: 0.94; }
+    button.secondary {
+      background: #fff;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+    button:hover { opacity: 0.92; }
     .result-box {
       margin-top: 14px;
       padding: 14px;
@@ -73,7 +83,12 @@
       background: var(--warn-bg);
       border-color: var(--warn-border);
     }
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
     .chip {
       background: #fff;
       border: 1px solid var(--border);
@@ -81,6 +96,10 @@
       padding: 4px 10px;
       font-size: 0.82rem;
       cursor: pointer;
+    }
+    .chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
     }
     .stat-row {
       display: grid;
@@ -94,35 +113,43 @@
       border-radius: 8px;
       padding: 10px;
     }
-    .stat strong { display: block; font-size: 1.1rem; color: var(--accent); }
+    .stat strong {
+      display: block;
+      font-size: 1.1rem;
+      color: var(--accent);
+    }
   </style>
 </head>
 <body>
   <div class="container">
+    <!-- Толгой хэсэг -->
     <div class="card">
       <h1>Self-Care Нэгдсэн Прототип</h1>
       <p class="muted">Хоолны порц/илчлэгийн тооцоолуур болон даралт, сахар, 7–21 хоногийн хэмжилт, шат ахих зөвлөмжийн туршилт.</p>
     </div>
 
+    <!-- 1. Хоолны хэсэг -->
     <div class="card">
       <h2>1. Хоол хайх ба порц тооцоолох</h2>
       <div class="grid-2">
         <div>
           <label for="foodInput">Хоолны нэр (жишээ: цуйван, бууз, сүүтэй цай)</label>
           <input id="foodInput" type="text" placeholder="Хоолоо бичнэ үү..." />
+          <div class="chips" id="foodChips"></div>
         </div>
         <div>
           <label for="portionMult">Порцын хэмжээ (үнэлгээ)</label>
           <select id="portionMult">
-            <option value="0.5">0.5q (Бага порц)</option>
+            <option value="0.5">0.5x (Бага порц)</option>
             <option value="1" selected>1.0x (Стандарт порц)</option>
-            <option value="1.5">1.5q (Их порц)</option>
+            <option value="1.5">1.5x (Их порц)</option>
           </select>
         </div>
       </div>
       <div id="foodResult" class="result-box"></div>
     </div>
 
+    <!-- 2. Эрүүл мэндийн үзүүлэлт ба шат ахих логик -->
     <div class="card">
       <h2>2. Эрүүл мэндийн үзүүлэлт ба шат ахих логик</h2>
       <div class="grid-2">
@@ -131,7 +158,7 @@
           <input id="bpSys" type="number" value="122" />
         </div>
         <div>
-          <label for="bpDia">Доод даралт (mmH`)</label>
+          <label for="bpDia">Доод даралт (mmHg)</label>
           <input id="bpDia" type="number" value="82" />
         </div>
         <div>
@@ -139,35 +166,124 @@
           <input id="sugarVal" type="number" step="0.1" value="5.5" />
         </div>
         <div>
-          <label for="sugarCtx">Сахар хэмжээн нөхцөл</label>
+          <label for="sugarCtx">Сахар хэмжсэн нөхцөл</label>
           <select id="sugarCtx">
             <option value="fasting" selected>Өлөн үед</option>
             <option value="post_meal">Хоолны дараа</option>
           </select>
         </div>
         <div>
-          <label for="cycleDays">Тойрог спорс однар Юэд сани санщиня</label>
+          <label for="cycleDays">Хөтөлбөрийн мөчлөг (хоногоор)</label>
           <select id="cycleDays">
-            <option value="7" selected>7 кэлля</option>
-            <option value="14">14 кэлля</option>
-            <option value="21">21 кэлля</option>
+            <option value="7" selected>7 хоног (1-р шат)</option>
+            <option value="14">14 хоног (2-р шат)</option>
+            <option value="21">21 хоног (3-р шат)</option>
           </select>
         </div>
         <div>
-          <label for="patientName">Лоливаый имо</label>
-          <input id="patientName" type="text" placeholder="��ендрары нсеания" />
+          <label for="patientName">Хэрэглэгчийн нэр</label>
+          <input id="patientName" type="text" placeholder="Нэрээ оруулна уу..." />
         </div>
       </div>
+
       <div style="margin-top: 12px; display: flex; gap: 12px;">
-        <button id="saveBtn">қанилгу эзыв ¨éэн эниьтядерийик</button>
-        <button id="exportBtn">�цинитаз н Г��ян на</button>
+        <button id="saveBtn">Үзүүлэлт хадгалах ба шалгах</button>
+        <button id="exportBtn" class="secondary">Тайлан татах (JSON)</button>
       </div>
-      <p id="resultText" class="result-box"></p>
+
+      <div id="resultText" class="result-box"></div>
     </div>
   </div>
+
   <script>
-    // срус зарам ээс баруэд тотсектуы эпоэлюв
-    // эни сани санщиня ноес нройчны топо саэмп / ни вера энисани  	
-  	</script>
-</body>
-</html>
+    // 1. Монгол хоолны жишиг өгөгдлийн сан (1 стандарт порцоор)
+    const foodDB = [
+      { name: "Цуйван", kcal: 650, carb: 72, protein: 24, fat: 28, tip: "Нүүрс ус, тос ихтэй тул оройн цагаар бага порцоор идэхийг зөвлөнө." },
+      { name: "Бууз (5 ширхэг)", kcal: 480, carb: 40, protein: 22, fat: 25, tip: "Хажууд нь шинэ ногооны салат нэмбэл шингэц сайжирна." },
+      { name: "Сүүтэй цай (1 аяга)", kcal: 85, carb: 6, protein: 3, fat: 5, tip: "Давс багатай чанавал даралт тогтвортой байхад тустай." },
+      { name: "Банштай цай", kcal: 420, carb: 45, protein: 18, fat: 18, tip: "Шөлтэй тул өдрийн хоолонд тохиромжтой." },
+      { name: "Хуушуур (3 ширхэг)", kcal: 540, carb: 42, protein: 16, fat: 34, tip: "Тосонд шарсан тул даралт болон сахар өндөр үед хязгаарлах хэрэгтэй." },
+      { name: "Ногоотой шөл", kcal: 310, carb: 32, protein: 16, fat: 12, tip: "Илчлэг багатай, амин дэмээр баялаг сайн сонголт." }
+    ];
+
+    const foodInput = document.getElementById("foodInput");
+    const portionMult = document.getElementById("portionMult");
+    const foodResult = document.getElementById("foodResult");
+    const foodChips = document.getElementById("foodChips");
+
+    // Хурдан сонгох товчнууд (Chips) үүсгэх
+    foodDB.forEach(item => {
+      const chip = document.createElement("span");
+      chip.className = "chip";
+      chip.textContent = item.name.split(" ")[0];
+      chip.onclick = () => {
+        foodInput.value = item.name;
+        calculateFood();
+      };
+      foodChips.appendChild(chip);
+    });
+
+    function calculateFood() {
+      const query = foodInput.value.trim().toLowerCase();
+      const mult = parseFloat(portionMult.value);
+      const found = foodDB.find(f => f.name.toLowerCase().includes(query)) || foodDB[0];
+
+      const kcal = Math.round(found.kcal * mult);
+      const carb = Math.round(found.carb * mult);
+      const protein = Math.round(found.protein * mult);
+      const fat = Math.round(found.fat * mult);
+
+      foodResult.innerHTML = `
+        <strong>Сонгосон хоол: ${found.name} (${mult}x порц)</strong>
+        <div class="stat-row">
+          <div class="stat"><span>Илчлэг</span><strong>${kcal} ккал</strong></div>
+          <div class="stat"><span>Нүүрс ус</span><strong>${carb} г</strong></div>
+          <div class="stat"><span>Уураг</span><strong>${protein} г</strong></div>
+          <div class="stat"><span>Өөх тос</span><strong>${fat} г</strong></div>
+        </div>
+        <p class="muted" style="margin-top: 10px;">💡 <strong>Зөвлөмж:</strong> ${found.tip}</p>
+      `;
+    }
+
+    foodInput.addEventListener("input", calculateFood);
+    portionMult.addEventListener("change", calculateFood);
+
+    // 2. Даралт, сахар ба шат ахих логик
+    const historyLog = [];
+
+    function evaluateHealth() {
+      const name = document.getElementById("patientName").value.trim() || "Хэрэглэгч";
+      const sys = parseInt(document.getElementById("bpSys").value, 10);
+      const dia = parseInt(document.getElementById("bpDia").value, 10);
+      const sugar = parseFloat(document.getElementById("sugarVal").value);
+      const ctx = document.getElementById("sugarCtx").value;
+      const days = parseInt(document.getElementById("cycleDays").value, 10);
+      const resultBox = document.getElementById("resultText");
+
+      let isWarning = false;
+      let statusMsgs = [];
+
+      // Даралт шалгах (Ерөнхий жишиг)
+      if (sys >= 140 || dia >= 90) {
+        isWarning = true;
+        statusMsgs.push("⚠️ Даралт өндөр байна (140/90-ээс дээш). Давс, өөх тос багасгаж, эмчид хандана уу.");
+      } else if (sys >= 125 || dia >= 85) {
+        statusMsgs.push("🟡 Даралт бага зэрэг хэлбэлзэлтэй байна. Тогтмол хянана уу.");
+      } else {
+        statusMsgs.push("✅ Даралт хэвийн хэмжээнд байна.");
+      }
+
+      // Сахар шалгах (mmol/L)
+      if (ctx === "fasting") {
+        if (sugar >= 7.0) {
+          isWarning = true;
+          statusMsgs.push("⚠️ Өлөн үеийн сахар өндөр байна (≥ 7.0 mmol/L). Нүүрс ус хязгаарлана уу.");
+        } else if (sugar >= 5.6) {
+          statusMsgs.push("🟡 Өлөн үеийн сахар ахиу байна (5.6–6.9 mmol/L).");
+        } else {
+          statusMsgs.push("✅ Өлөн үеийн сахар хэвийн байна.");
+        }
+      } else {
+        if (sugar >= 11.1) {
+          isWarning = true;
+          statusMsgs.push("⚠️ Хоолны дараах сахар өндөр байна (≥ 11.1 mmol/L).");
