@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SELF CARE - Squat 3D prototype</title>
+<style>
+html,body{margin:0;height:100%;background:#bfe3ee;overflow:hidden;font-family:system-ui,sans-serif}
+#ui{position:fixed;top:12px;left:12px;background:rgba(255,255,255,.85);padding:10px 14px;border-radius:10px;font-size:13px;color:#26414d}
+input[type=range]{width:140px}
+#ui b{color:#d32f2f}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="ui">&#x425;&#x443;&#x440;&#x434; <input id="speed" type="range" min="0.2" max="2" step="0.1" value="1"/> <span id="spd">1.0x</span><br/>
+<b>&#x423;&#x43B;&#x430;&#x430;&#x43D;</b> = &#x430;&#x447;&#x430;&#x430;&#x43B;&#x430;&#x43B; &#x430;&#x432;&#x447; &#x431;&#x443;&#x439; &#x431;&#x443;&#x43B;&#x447;&#x438;&#x43D; (quadriceps, glutes)<br/>
+&#x427;&#x438;&#x440;&#x436; 360&#xB0; &#x44D;&#x440;&#x433;&#x4AF;&#x4AF;&#x43B;</div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xbfe3ee);
+scene.fog=new THREE.Fog(0xbfe3ee,8,22);
+const camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.1,100);
+camera.position.set(3,1.6,4);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(devicePixelRatio);
+document.body.appendChild(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.target.set(0,.9,0);
+controls.enableDamping=true;
+controls.maxPolarAngle=Math.PI*.55;
+scene.add(new THREE.HemisphereLight(0xffffff,0x9fb8c4,1.1));
+const sun=new THREE.DirectionalLight(0xffffff,1.4);sun.position.set(4,6,3);scene.add(sun);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(4,48),new THREE.MeshStandardMaterial({color:0xd7e7ee}));
+floor.rotation.x=-Math.PI/2;scene.add(floor);
+// Clean modest look: shorts on, no anatomy - only target muscles glow red
+const skin=new THREE.MeshStandardMaterial({color:0xe8b48f,roughness:.7});
+const cloth=new THREE.MeshStandardMaterial({color:0x37474f,roughness:.85});
+const hair=new THREE.MeshStandardMaterial({color:0x3e2a20,roughness:.9});
+const muscle=new THREE.MeshStandardMaterial({color:0xd32f2f,roughness:.5,emissive:0xd32f2f,emissiveIntensity:.2});
+const figure=new THREE.Group();scene.add(figure);
+const shortsM=new THREE.Mesh(new THREE.BoxGeometry(.36,.26,.24),cloth);shortsM.position.y=.86;figure.add(shortsM);
+const pelvis=new THREE.Mesh(new THREE.BoxGeometry(.32,.16,.21),skin);pelvis.position.y=1.0;figure.add(pelvis);
+const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.19,.35,8,16),skin);torso.position.y=1.28;figure.add(torso);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.13,24,18),skin);head.position.y=1.72;figure.add(head);
+const hairM=new THREE.Mesh(new THREE.SphereGeometry(.135,24,18,0,Math.PI*2,0,Math.PI/2),hair);hairM.position.y=1.73;figure.add(hairM);
+[-1,1].forEach(s=>{const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.055,.42,6,12),skin);arm.position.set(.27*s,1.26,0);arm.rotation.z=s*.12;figure.add(arm);});
+function leg(s){
+const hip=new THREE.Group();hip.position.set(.11*s,.92,0);figure.add(hip);
+const glute=new THREE.Mesh(new THREE.SphereGeometry(.12,16,12),muscle);glute.position.set(0,.02,-.09);hip.add(glute);
+const thigh=new THREE.Mesh(new THREE.CapsuleGeometry(.085,.32,8,16),muscle);thigh.position.y=-.24;hip.add(thigh);
+const knee=new THREE.Group();knee.position.y=-.48;hip.add(knee);
+const shin=new THREE.Mesh(new THREE.CapsuleGeometry(.06,.34,8,16),skin);shin.position.y=-.24;knee.add(shin);
+const foot=new THREE.Mesh(new THREE.BoxGeometry(.11,.07,.26),cloth);foot.position.set(0,-.5,.07);knee.add(foot);
+return {hip,knee,foot};
+}
+const L=leg(-1),R=leg(1);
+// Correct form: knees track over feet, stable arch, bounded depth
+let t=0,speed=1;
+const speedEl=document.getElementById('speed'),spd=document.getElementById('spd');
+speedEl.oninput=()=>{speed=+speedEl.value;spd.textContent=speed.toFixed(1)+'x';};
+const clock=new THREE.Clock();
+function animate(){
+requestAnimationFrame(animate);
+t+=clock.getDelta()*speed;
+const d=Math.pow((Math.sin(t*1.2)+1)/2,1.6);
+const hipA=-1.30*d,kneeA=2.45*d;
+[L,R].forEach(({hip,knee,foot})=>{hip.rotation.x=hipA;knee.rotation.x=kneeA;foot.rotation.x=-(hipA+kneeA);});
+torso.rotation.x=.42*d;torso.position.z=.06*%d;head.position.z=.13*d;
+figure.position.y=-.34*d;
+muscle.emissiveIntensity=.2+.9*d;
+controls.update();renderer.render(scene,camera);
+}
+animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+</script>
+</body>
+</html>
