@@ -31,7 +31,7 @@ input[type=range]{width:145px;vertical-align:middle;accent-color:#ea580c}
   </div>
 
   <div class="phase-box">
-    <div id="phaseTitle" class="phase-label">Бэлтгэл байрлал</div>
+    <div id="phaseTitle" class="phase-label">1. Эхлэх / Тэгш байрлал</div>
     <div id="phaseTip" class="phase-tip">Хөл мөрний өргөнтэй, өлмий бага зэрэг гадагш, нуруу тэгш.</div>
   </div>
 
@@ -88,11 +88,13 @@ const fillLight = new THREE.DirectionalLight(0xe2e8f0, 0.75);
 fillLight.position.set(-3, 2.5, -2.2);
 scene.add(fillLight);
 
+// Доод саарал суурь (y = 0 хавтгайд байрлана)
 const floor = new THREE.Mesh(
   new THREE.CircleGeometry(4.5, 64),
   new THREE.MeshStandardMaterial({ color: 0xeef2f6, roughness: 0.92, metalness: 0.02 })
 );
 floor.rotation.x = -Math.PI / 2;
+floor.position.y = 0;
 floor.receiveShadow = true;
 scene.add(floor);
 
@@ -196,8 +198,8 @@ loader.load(
     });
 
     modelLoaded = true;
-    statusEl.textContent = 'Модель ачааллагдлаа';
-    setTimeout(() => { statusEl.style.display = 'none'; }, 2000);
+    statusEl.textContent = 'Модель ачааллагдлаа — сууринд шигдэхгүй горим идэвхтэй';
+    setTimeout(() => { statusEl.style.display = 'none'; }, 2200);
   },
   undefined,
   (err) => {
@@ -223,7 +225,7 @@ const tempCol = new THREE.Color();
 function updateCoaching(depth, goingDown) {
   if (depth < 0.12) {
     phaseTitleEl.textContent = '1. Эхлэх / Тэгш байрлал';
-    phaseTipEl.textContent = 'Өсгий шаланд тулсан, цээж өргөгдсөн, core булчин чанга.';
+    phaseTipEl.textContent = 'Хөл мөрний өргөнтэй, өлмий бага зэрэг гадагш, нуруу тэгш.';
   } else if (goingDown && depth < 0.82) {
     phaseTitleEl.textContent = '2. Доошлох фаз (Амьсгал ав)';
     phaseTipEl.textContent = 'Ташааг хойш түлхэж, өвдгийг өлмийн чиглэлд дагуулан зөөлөн доошилно.';
@@ -249,9 +251,10 @@ function animate(now) {
   updateCoaching(depth, goingDown);
 
   if (modelLoaded) {
-    modelRoot.position.y = -depth * (baseHeight * 0.09);
-    modelRoot.position.z = -depth * 0.03;
-    modelRoot.rotation.x = depth * 0.14;
+    // Доод саарал сууринд шигдүүлэхгүйгээр y = 0 дээр тогтвортой байлгана
+    modelRoot.position.y = 0;
+    modelRoot.position.z = 0;
+    modelRoot.rotation.x = 0;
 
     const load = Math.pow(depth, 0.85);
     for (const target of muscleTargets) {
