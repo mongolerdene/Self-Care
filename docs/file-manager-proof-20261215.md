@@ -1,1 +1,0 @@
-SELF CARE GitHub File Manager test successful.
