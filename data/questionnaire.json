@@ -1,0 +1,117 @@
+{
+  "version": "1.0.0",
+  "title": "Self-Care Эхлэлийн Анкен ба Хэмжилт",
+  "steps": [
+    {
+      "id": "goal_and_schedule",
+      "title": "Зорилгн ба өдрийн цаг",
+      "questions": [
+        {
+          "id": "primary_goal",
+          "label": "Таны одоогийн гол зорилго юу вэ?",
+          "type": "single_choice",
+          "options": [
+            { "value": "energy_and_routine", "label": "Эрч хүч нэмэх ба тогтмол дадал суулгах" },
+            { "value": "weight_and_waist", "label": "Жин ба бүсэлхийп тойргийг зохицуулах" },
+            { "value": "posture_and_mobility", "label": "Суулт/хөдөлгөөний хөшүүн байдлыг багасгах" },
+            { "value": "bp_sugar_balance", "label": "Даралт ба сахарын тэнцвэрийг дэмжих" }
+          ]
+        },
+        {
+          "id": "daily_minutes",
+          "label": "Өдөрт дасгак ба хөдөлгөөнд хэдэн минут зарцуулж чадах вэ?",
+          "type": "single_choice",
+          "options": [
+            { "value": 10, "label": "10–15 минут" },
+            { "value": 20, "label": "20–30 минут" },
+            { "value": 40, "label": "40+ минут" }
+          ]
+        },
+        {
+          "id": "sitting_minutes_avg",
+          "label": "Өдөрт дунджаар хэдэн цаг суугаа ажил эсвэл орчинд өнгөрөөдөг вэ?",
+          "type": "single_choice",
+          "options": [
+            { "value": 180, "label": "3 цаг хүртэл" },
+            { "value": 360, "label": "4–6 цаг" },
+            { "value": 540, "label": "7 цагаас дээш" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "health_and_measurements",
+      "title": "Даралт, сахар ба биеийн хэмжилт",
+      "questions": [
+        {
+          "id": "bp_systolic",
+          "label": "Цусны дээд даралт (mmHg)",
+          "type": "number",
+          "placeholder": "Жишээ нь: 120"
+        },
+        {
+          "id": "bp_diastolic",
+          "label": "Цусны доод даралт (mmHg)",
+          "type": "number",
+          "placeholder": "Жишээ нь: 80"
+        },
+        {
+          "id": "blood_sugar_mmol",
+          "label": "Цусан дахь сахар (mmol/L)",
+          "type": "number",
+          "step": "0.1",
+          "placeholder": "Жишээ нь: 5.4"
+        },
+        {
+          "id": "sugar_context",
+          "label": "Сахар хэмжсэн нөхцөл",
+          "type": "single_choice",
+          "options": [
+            { "value": "fasting", "label": "Өлөн үед" },
+            { "value": "post_meal", "label": "Хоол идсэнээс хойш" }
+          ]
+        },
+        {
+          "id": "waist_cm",
+          "label": "Бүсэлхийп тойрог (см, 7–21 хоногийн давтамжтай хэмжинэ)",
+          "type": "number",
+          "step": "0.5",
+          "placeholder": "Жишээ нь: 84"
+        },
+        {
+          "id": "weight_kg",
+          "label": "Одоогийп жин (кг)",
+          "type": "number",
+          "step": "0.1",
+          "placeholder": "Жишээ нь: 72.5"
+        }
+      ]
+    },
+    {
+      "id": "progress_feedback",
+      "title": "Шат ахих үнэлгээ ба санал хүсэлт",
+      "questions": [
+        {
+          "id": "cycle_length_days",
+          "label": "Хэмжилт ба ахицаа ямар давтамжаар дүгнэх вэ?",
+          "type": "single_choice",
+          "options": [
+            { "value": 7, "label": "7 хоног тутам" },
+            { "value": 14, "label": "14 хоног тутам" },
+            { "value": 21, "label": "21 хоног тутам" }
+           ]
+        },
+        {
+          "id": "effort_feedback",
+          "label": "Одоогийн дасгал ачаалал танд ямар санагдаж байна вэ?",
+          "type": "single_choice",
+          "options": [
+            { "value": "too_easy", "label": "Хэт хөнгөн — ачаалал нэмж болно" },
+            { "value": "just_right", "label": "Яг таарч байна" },
+            { "value": "too_hard", "label": "Хэт хүнд — ачааллыг зөөлрүүлэх хэрэгтэй" }
+          ]
+        }
+      ]
+    }
+  ]
+}
