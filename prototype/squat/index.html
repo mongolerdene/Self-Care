@@ -6,11 +6,17 @@
 <title>SELF CARE - Squat 3D prototype</title>
 <style>
 html,body{margin:0;height:100%;background:#f5f7fa;overflow:hidden;font-family:system-ui,-apple-system,sans-serif}
-#ui{position:fixed;top:14px;left:14px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);padding:12px 16px;border-radius:12px;font-size:13px;color:#1e293b;z-index:10;box-shadow:0 6px 20px rgba(15,23,42,.08);border:1px solid rgba(15,23,42,.06)}
-input[type=range]{width:140px;vertical-align:middle;accent-color:#ea580c}
-#ui b{color:#ea580c}
-.sub{color:#64748b;font-size:12px;margin-top:4px}
-#status{position:fixed;bottom:14px;left:14px;background:rgba(255,255,255,.9);color:#334155;padding:8px 12px;border-radius:8px;font-size:12px;z-index:10;box-shadow:0 4px 12px rgba(15,23,42,.06)}
+#ui{position:fixed;top:14px;left:14px;width:300px;max-width:calc(100vw - 28px);background:rgba(255,255,255,.94);backdrop-filter:blur(8px);padding:14px 16px;border-radius:14px;font-size:13px;color:#1e293b;z-index:10;box-shadow:0 8px 24px rgba(15,23,42,.09);border:1px solid rgba(15,23,42,.07)}
+.title{font-weight:700;font-size:14px;margin-bottom:8px;color:#0f172a}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+input[type=range]{width:145px;vertical-align:middle;accent-color:#ea580c}
+.phase-box{background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:10px 12px;margin-top:8px}
+.phase-label{font-weight:700;color:#c2410c;font-size:13px}
+.phase-tip{color:#334155;font-size:12px;line-height:1.45;margin-top:4px}
+.muscles{margin-top:10px;font-size:12px;color:#475569;line-height:1.45}
+.muscles b{color:#ea580c}
+.sub{color:#64748b;font-size:11px;margin-top:8px}
+#status{position:fixed;bottom:14px;left:14px;background:rgba(255,255,255,.92);color:#334155;padding:8px 12px;border-radius:8px;font-size:12px;z-index:10;box-shadow:0 4px 12px rgba(15,23,42,.06)}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
@@ -18,11 +24,25 @@ input[type=range]{width:140px;vertical-align:middle;accent-color:#ea580c}
 </head>
 <body>
 <div id="ui">
-  Хурд <input id="speed" type="range" min="0.2" max="2" step="0.1" value="1"/> <span id="spd">1.0x</span><br/>
-  <b>Улбар шар-улаан</b> = ачаалал авч буй булчин (quadriceps, glutes)
+  <div class="title">Суулт (Squat) — Анатоми & Заавар</div>
+  <div class="row">
+    <span>Хурд: <b id="spd">1.0x</b></span>
+    <input id="speed" type="range" min="0.2" max="2" step="0.1" value="1"/>
+  </div>
+
+  <div class="phase-box">
+    <div id="phaseTitle" class="phase-label">Бэлтгэл байрлал</div>
+    <div id="phaseTip" class="phase-tip">Хөл мөрний өргөнтэй, өлмий бага зэрэг гадагш, нуруу тэгш.</div>
+  </div>
+
+  <div class="muscles">
+    <b>Идэвхтэй булчин:</b> Quadriceps, Glutes<br/>
+    <b>Туслах & тогтворжуулагч:</b> Hamstrings, Adductors, Core
+  </div>
+
   <div class="sub">Чирж 360° эргүүл • Гүйлгэж ойртуул/холдуул</div>
 </div>
-<div id="status">3D анатомийн модель ачаалж байна...</div>
+<div id="status">3D модель ачаалж байна...</div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -30,12 +50,14 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const statusEl = document.getElementById('status');
+const phaseTitleEl = document.getElementById('phaseTitle');
+const phaseTipEl = document.getElementById('phaseTip');
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xf5f7fa);
 
 const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.05, 100);
-camera.position.set(1.9, 1.35, 2.8);
+camera.position.set(1.85, 1.35, 2.75);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -49,9 +71,8 @@ document.body.appendChild(renderer.domElement);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.06;
-controls.target.set(0, 0.88, 0);
+controls.target.set(0, 0.9, 0);
 
-// Студийн гэрэлтүүлэг
 const hemiLight = new THREE.HemisphereLight(0xffffff, 0xd8dee9, 1.25);
 hemiLight.position.set(0, 5, 0);
 scene.add(hemiLight);
@@ -67,7 +88,6 @@ const fillLight = new THREE.DirectionalLight(0xe2e8f0, 0.75);
 fillLight.position.set(-3, 2.5, -2.2);
 scene.add(fillLight);
 
-// Шал
 const floor = new THREE.Mesh(
   new THREE.CircleGeometry(4.5, 64),
   new THREE.MeshStandardMaterial({ color: 0xeef2f6, roughness: 0.92, metalness: 0.02 })
@@ -79,7 +99,7 @@ scene.add(floor);
 const modelRoot = new THREE.Group();
 scene.add(modelRoot);
 
-const deformTargets = [];
+const muscleTargets = [];
 const activeColor = new THREE.Color(0xff5722);
 
 let baseHeight = 1.75;
@@ -95,8 +115,6 @@ loader.load(
   './scene.gltf',
   (gltf) => {
     const rawModel = gltf.scene;
-
-    // Загварын өндрийг ~1.75m болгож шал дээр зөв тавих
     const box = new THREE.Box3().setFromObject(rawModel);
     const size = new THREE.Vector3();
     const center = new THREE.Vector3();
@@ -113,7 +131,7 @@ loader.load(
     rawModel.position.y = -scaledBox.min.y;
 
     baseHeight = scaledBox.max.y - scaledBox.min.y;
-    controls.target.set(0, baseHeight * 0.5, 0);
+    controls.target.set(0, baseHeight * 0.52, 0);
 
     modelRoot.add(rawModel);
     modelRoot.updateMatrixWorld(true);
@@ -125,82 +143,61 @@ loader.load(
 
     rawModel.traverse((child) => {
       if (!child.isMesh || !child.geometry || !child.geometry.attributes.position) return;
-
       child.castShadow = true;
       child.receiveShadow = true;
 
-      // Geometry-г тусад нь хувилж, анхны цэгүүдийг (modelRoot-ийн координатод) хадгална
-      const geo = child.geometry.clone();
-      child.geometry = geo;
-
+      const geo = child.geometry;
       const posAttr = geo.attributes.position;
       const count = posAttr.count;
-      const origModelPos = new Float32Array(count * 3);
       const localToModel = new THREE.Matrix4().multiplyMatrices(invModelMatrix, child.matrixWorld);
-      const modelToLocal = localToModel.clone().invert();
 
       mBox.makeEmpty();
       for (let i = 0; i < count; i++) {
         vPos.fromBufferAttribute(posAttr, i).applyMatrix4(localToModel);
-        origModelPos[i * 3] = vPos.x;
-        origModelPos[i * 3 + 1] = vPos.y;
-        origModelPos[i * 3 + 2] = vPos.z;
         mBox.expandByPoint(vPos);
       }
       mBox.getSize(mSize);
 
       const isFullBodyMesh = mSize.y > baseHeight * 0.65;
       const colors = new Float32Array(count * 3);
-      const muscleWeights = new Float32Array(count);
+      const weights = new Float32Array(count);
 
       const baseMat = Array.isArray(child.material) ? child.material[0] : child.material;
       const restCol = baseMat && baseMat.color ? baseMat.color.clone() : new THREE.Color(0xcbd2dc);
 
       for (let i = 0; i < count; i++) {
-        const ox = origModelPos[i * 3];
-        const oy = origModelPos[i * 3 + 1];
-
+        vPos.fromBufferAttribute(posAttr, i).applyMatrix4(localToModel);
         let w = 0;
         if (isFullBodyMesh) {
-          const ny = oy / Math.max(baseHeight, 0.01);
+          const ny = vPos.y / Math.max(baseHeight, 0.01);
           const vMask = smoothstep(0.22, 0.30, ny) * (1.0 - smoothstep(0.50, 0.58, ny));
-          const absX = Math.abs(ox);
+          const absX = Math.abs(vPos.x);
           const xMask = smoothstep(0.015, 0.06, absX) * (1.0 - smoothstep(0.24, 0.31, absX));
           w = vMask * xMask;
         } else {
-          const ny = oy / Math.max(baseHeight, 0.01);
+          const ny = vPos.y / Math.max(baseHeight, 0.01);
           w = (ny >= 0.24 && ny <= 0.56) ? 1.0 : 0.0;
         }
-
-        muscleWeights[i] = w;
+        weights[i] = w;
         colors[i * 3] = restCol.r;
         colors[i * 3 + 1] = restCol.g;
         colors[i * 3 + 2] = restCol.b;
       }
 
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-
       const clonedMat = baseMat
         ? baseMat.clone()
         : new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45, metalness: 0.08 });
       clonedMat.vertexColors = true;
-      if (baseMat && baseMat.color) {
-        clonedMat.color.setHex(0xffffff);
-      }
+      if (baseMat && baseMat.color) clonedMat.color.setHex(0xffffff);
       child.material = clonedMat;
 
-      deformTargets.push({
-        geo,
-        origModelPos,
-        modelToLocal,
-        muscleWeights,
-        restColor: restCol
-      });
+      muscleTargets.push({ geo, weights, restColor: restCol });
     });
 
     modelLoaded = true;
-    statusEl.textContent = 'Суултын нугалалт ба булчингийн идэвхжил идэвхжлээ';
-    setTimeout(() => { statusEl.style.display = 'none'; }, 2500);
+    statusEl.textContent = 'Модель ачааллагдлаа';
+    setTimeout(() => { statusEl.style.display = 'none'; }, 2000);
   },
   undefined,
   (err) => {
@@ -209,7 +206,6 @@ loader.load(
   }
 );
 
-// Хурдны удирдлага
 const speedInput = document.getElementById('speed');
 const spdLabel = document.getElementById('spd');
 let speed = parseFloat(speedInput.value) || 1.0;
@@ -220,73 +216,54 @@ speedInput.addEventListener('input', () => {
 });
 
 let phase = 0;
+let prevDepth = 0;
 let lastTime = performance.now();
 const tempCol = new THREE.Color();
-const p = new THREE.Vector3();
+
+function updateCoaching(depth, goingDown) {
+  if (depth < 0.12) {
+    phaseTitleEl.textContent = '1. Эхлэх / Тэгш байрлал';
+    phaseTipEl.textContent = 'Өсгий шаланд тулсан, цээж өргөгдсөн, core булчин чанга.';
+  } else if (goingDown && depth < 0.82) {
+    phaseTitleEl.textContent = '2. Доошлох фаз (Амьсгал ав)';
+    phaseTipEl.textContent = 'Ташааг хойш түлхэж, өвдгийг өлмийн чиглэлд дагуулан зөөлөн доошилно.';
+  } else if (depth >= 0.82) {
+    phaseTitleEl.textContent = '3. Доод цэг (Гуя параллель орчим)';
+    phaseTipEl.textContent = 'Өсгийг бүү өргө, нурууг дугуйруулалгүй гуя ба өгзөгт ачаалал ав.';
+  } else {
+    phaseTitleEl.textContent = '4. Өгсөх фаз (Амьсгал гарга)';
+    phaseTipEl.textContent = 'Өсгийгөөр шалыг түлхэж, glutes ба quadriceps-ээр дээш босно.';
+  }
+}
 
 function animate(now) {
   requestAnimationFrame(animate);
   const dt = Math.min((now - lastTime) / 1000, 0.05);
   lastTime = now;
 
-  phase += dt * speed * 1.6;
-  const depth = 0.5 * (1 - Math.cos(phase)); // 0 (зогсож буй) -> 1 (гүн суулт)
+  phase += dt * speed * 1.45;
+  const depth = 0.5 * (1 - Math.cos(phase));
+  const goingDown = depth >= prevDepth;
+  prevDepth = depth;
+
+  updateCoaching(depth, goingDown);
 
   if (modelLoaded) {
-    const kneeY = baseHeight * 0.25;
-    const hipY = baseHeight * 0.50;
+    modelRoot.position.y = -depth * (baseHeight * 0.09);
+    modelRoot.position.z = -depth * 0.03;
+    modelRoot.rotation.x = depth * 0.14;
+
     const load = Math.pow(depth, 0.85);
+    for (const target of muscleTargets) {
+      const colAttr = target.geo.attributes.color;
+      const weights = target.weights;
+      const restCol = target.restColor;
 
-    for (const target of deformTargets) {
-      const { geo, origModelPos, modelToLocal, muscleWeights, restColor } = target;
-      const posAttr = geo.attributes.position;
-      const colAttr = geo.attributes.color;
-      const count = muscleWeights.length;
-
-      for (let i = 0; i < count; i++) {
-        let x = origModelPos[i * 3];
-        let y = origModelPos[i * 3 + 1];
-        let z = origModelPos[i * 3 + 2];
-
-        // 1. Өвдөгний дээд хэсгээс эхлэн урд-доош нугалах (өвдөг урагш явна)
-        const kneeBlend = smoothstep(kneeY * 0.75, kneeY * 1.25, y);
-        const kneeBend = depth * 0.58 * kneeBlend;
-        if (kneeBlend > 0.0001) {
-          const dyK = y - kneeY;
-          const dzK = z - 0.04;
-          const cosK = Math.cos(kneeBend);
-          const sinK = Math.sin(kneeBend);
-          // Урагш (+z) чиглэлд өвдөг нугалах
-          y = kneeY + dyK * cosK - dzK * sinK * 0.45;
-          z = 0.04 + dyK * sinK * 0.65 + dzK * cosK;
-          y -= depth * (baseHeight * 0.10) * kneeBlend;
-        }
-
-        // 2. Ташаа/өгзөгний дээд хэсгээс их биеийг суулгаж урагш хазайлгах
-        const hipBlend = smoothstep(hipY * 0.85, hipY * 1.15, y);
-        if (hipBlend > 0.0001) {
-          y -= depth * (baseHeight * 0.14) * hipBlend;
-          z -= depth * 0.06 * hipBlend;
-
-          const torsoPitch = depth * 0.34 * hipBlend;
-          const dyH = y - hipY;
-          const dzH = z;
-          const cosH = Math.cos(torsoPitch);
-          const sinH = Math.sin(torsoPitch);
-          y = hipY + dyH * cosH - dzH * sinH;
-          z = dyH * sinH + dzH * cosH;
-        }
-
-        p.set(x, y, z).applyMatrix4(modelToLocal);
-        posAttr.setXYZ(i, p.x, p.y, p.z);
-
-        // 3. Булчингийн өнгөний шилжилт (гуя + өгзөг)
-        const w = muscleWeights[i] * load;
-        tempCol.copy(restColor).lerp(activeColor, w);
+      for (let i = 0; i < weights.length; i++) {
+        const w = weights[i] * load;
+        tempCol.copy(restCol).lerp(activeColor, w);
         colAttr.setXYZ(i, tempCol.r, tempCol.g, tempCol.b);
       }
-
-      posAttr.needsUpdate = true;
       colAttr.needsUpdate = true;
     }
   }
