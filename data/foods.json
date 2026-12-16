@@ -1,0 +1,262 @@
+{
+  "version": "1.0.0",
+  "currency": "kcal",
+  "similar_examples_note": "Хайлтын үр дүн таарахгүй бол хамгийн ойр орц, бүтэцтэй хоолоор ойролцоо тооцоолол гаргана.",
+  "foods": [
+    {
+      "id": "tsuivan",
+      "name": "Цуйван",
+      "aliases": ["хуушуур маягийн гурилтай хуурга", "махтай гоймон"],
+      "category": "Үндсэн хоол (Монгол)",
+      "standard_portion": {
+        "label": "1 дундаж таваг (ойролцоогоор 350 г)",
+        "grams": 350
+      },
+      "nutrition_est": {
+        "calories": 680,
+        "protein_g": 26,
+        "carbs_g": 78,
+        "fat_g": 28
+      },
+      "similar_examples": ["Будаатай хуурга", "Гурилтай шөл", "Гуляш"]
+    },
+    {
+      "id": "buuz",
+      "name": "Бууз",
+      "aliases": ["жигнэсэн бууз", "махтай бууз"],
+      "category": "Үндсэн хоол (Монгол)",
+      "standard_portion": {
+        "label": "5 ширхэг (ойролцоогоор 250 г)",
+        "grams": 250
+      },
+      "nutrition_est": {
+        "calories": 540,
+        "protein_g": 22,
+        "carbs_g": 46,
+        "fat_g": 30
+      },
+      "similar_examples": ["Чанасан мах", "Бургер", "Цуйван"]
+    },
+    {
+      "id": "potato_salad",
+      "name": "Төмсний салат",
+      "aliases": ["майонезтай төмсний салат", "оливье маягийн салат"],
+      "category": "Хачир ба салат",
+      "standard_portion": {
+        "label": "1 жижиг аяга / таваг (ойролцоогоор 180 г)",
+        "grams": 180
+      },
+      "nutrition_est": {
+        "calories": 290,
+        "protein_g": 5,
+        "carbs_g": 24,
+        "fat_g": 19
+      },
+      "similar_examples": ["Чанасан мах", "Будаатай хуурга"]
+    },
+    {
+      "id": "guriltai_shol",
+      "name": "Гурилтай шөл",
+      "aliases": ["махтай шөл", "гурилан шөл"],
+      "category": "Шөлтэй хоол",
+      "standard_portion": {
+        "label": "1 гүн аяга (ойролцоогоор 400 г)",
+        "grams": 400
+      },
+      "nutrition_est": {
+        "calories": 420,
+        "protein_g": 21,
+        "carbs_g": 48,
+        "fat_g": 16
+      },
+      "similar_examples": ["Бантан", "Цуйван"]
+    },
+    {
+      "id": "budaatai_khuurga",
+      "name": "Будаатай хуурга",
+      "aliases": ["шарсан будаа", "махтай будаа"],
+      "category": "Үндсэн хоол (Монгол)",
+      "standard_portion": {
+        "label": "1 дундаж таваг (ойролцоогоор 320 г)",
+        "grams": 320
+      },
+      "nutrition_est": {
+        "calories": 560,
+        "protein_g": 23,
+        "carbs_g": 66,
+        "fat_g": 22
+      },
+      "similar_examples": ["Цуйван", "Тахиа / Загас", "Гуляш"]
+    },
+    {
+      "id": "boiled_meat",
+      "name": "Чанасан мах",
+      "aliases": ["үхрийн чанасан мах", "хонины чанасан мах", "мах"],
+      "category": "Махан хоол",
+      "standard_portion": {
+        "label": "1 порц хэрчим (ойролцоогоор 150 г)",
+        "grams": 150
+      },
+      "nutrition_est": {
+        "calories": 340,
+        "protein_g": 32,
+        "carbs_g": 0,
+        "fat_g": 23
+      },
+      "similar_examples": ["Стэйк", "Бууз", "Тахиа / Загас"]
+    },
+    {
+      "id": "bantan",
+      "name": "Бантан",
+      "aliases": ["зутан бантан", "өглөөний бантан"],
+      "category": "Шөлтэй хоол",
+      "standard_portion": {
+        "label": "1 аяга (ойролцоогоор 350 г)",
+        "grams": 350
+      },
+      "nutrition_est": {
+        "calories": 310,
+        "protein_g": 14,
+        "carbs_g": 42,
+        "fat_g": 9
+      },
+      "similar_examples": ["Гурилтай шөл", "Сүүтэй цай"]
+    },
+    {
+      "id": "suutei_tsai",
+      "name": "Сүүтэй цай",
+      "aliases": ["монгол цай", "сүүтэй хар цай"],
+      "category": "Ундаа ба цай",
+      "standard_portion": {
+        "label": "1 аяга (ойролцоогоор 250 мл)",
+        "grams": 250
+      },
+      "nutrition_est": {
+        "calories": 95,
+        "protein_g": 4,
+        "carbs_g": 6,
+        "fat_g": 6
+      },
+      "similar_examples": ["Баахуу цай", "Бантан"]
+    },
+    {
+      "id": "baakhuu_tsai",
+      "name": "Баахуу цай",
+      "aliases": ["шар тостой цай", "хөөсөн цай"],
+      "category": "Ундаа ба цай",
+      "standard_portion": {
+        "label": "1 аяга (ойролцоогоор 250 мл)",
+        "grams": 250
+      },
+      "nutrition_est": {
+        "calories": 180,
+        "protein_g": 5,
+        "carbs_g": 7,
+        "fat_g": 15
+      },
+      "similar_examples": ["Сүүтэй цай", "Чанасан мах"]
+    },
+    {
+      "id": "goulash",
+      "name": "Гуляш",
+      "aliases": ["үхрийн махтай гуляш", "сүмсэт мах"],
+      "category": "Үндсэн хоол",
+      "standard_portion": {
+        "label": "1 порц (ойролцоогоор 280 г)",
+        "grams": 280
+      },
+      "nutrition_est": {
+        "calories": 490,
+        "protein_g": 28,
+        "carbs_g": 26,
+        "fat_g": 30
+      },
+      "similar_examples": ["Будаатай хуурга", "Стэйк", "Цуйван"]
+    },
+    {
+      "id": "steak",
+      "name": "Стэйк",
+      "aliases": ["шарсан стэйк", "үхрийн стэйк"],
+      "category": "Махан хоол",
+      "standard_portion": {
+        "label": "1 ширхэг стэйк (ойролцоогоор 200 г)",
+        "grams": 200
+      },
+      "nutrition_est": {
+        "calories": 460,
+        "protein_g": 42,
+        "carbs_g": 2,
+        "fat_g": 31
+      },
+      "similar_examples": ["Чанасан мах", "Тахиа / Загас", "Гуляш"]
+    },
+    {
+      "id": "chicken_fish",
+      "name": "Тахиа / Загас",
+      "aliases": ["тахианы цээж мах", "шарсан загас", "загасны мах"],
+      "category": "Махан хоол",
+      "standard_portion": {
+        "label": "1 порц (ойролцоогоор 180 г)",
+        "grams": 180
+      },
+      "nutrition_est": {
+        "calories": 310,
+        "protein_g": 36,
+        "carbs_g": 4,
+        "fat_g": 16
+      },
+      "similar_examples": ["Стэйк", "Чанасан мах", "Будаатай хуурга"]
+    },
+    {
+      "id": "burger",
+      "name": "Бургер",
+      "aliases": ["махтай бургер", "чизбургер"],
+      "category": "Түргэн хоол",
+      "standard_portion": {
+        "label": "1 ширхэг бургер (ойролцоогоор 220 г)",
+        "grams": 220
+      },
+      "nutrition_est": {
+        "calories": 530,
+        "protein_g": 24,
+        "carbs_g": 44,
+        "fat_g": 28
+      },
+      "similar_examples": ["Хот дог", "Пицца", "Бууз"]
+    },
+    {
+      "id": "pizza",
+      "name": "Пицца",
+      "aliases": ["зүсэм пицца"],
+      "category": "Түргэн хоол",
+      "standard_portion": {
+        "label": "2 зүсэм (ойролцоогоор 200 г)",
+        "grams": 200
+      },
+      "nutrition_est": {
+        "calories": 520,
+        "protein_g": 20,
+        "carbs_g": 58,
+        "fat_g": 22
+      },
+      "similar_examples": ["Бургер", "Хот дог"]
+    },
+    {
+      "id": "hot_dog",
+      "name": "Хот дог",
+      "aliases": ["зайдастай ороомог"],
+      "category": "Түргэн хоол",
+      "standard_portion": {
+        "label": "1 ширхэг хот дог (ойролцоогоор 160 г)",
+        "grams": 160
+      },
+      "nutrition_est": {
+        "calories": 410,
+        "protein_g": 14,
+        "carbs_g": 34,
+        "fat_g": 24
+      },
+      "similar_examples": ["Бургер", "Пицца"]
+    }
+  ]
+}
