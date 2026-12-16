@@ -6,8 +6,8 @@
 <title>SELF CARE - Squat 3D prototype</title>
 <style>
 html,body{margin:0;height:100%;background:#bfe3ee;overflow:hidden;font-family:system-ui,sans-serif}
-#ui{position:fixed;top:12px;left:12px;background:rgba(255,255,255,.85);padding:10px 14px;border-radius:10px;font-size:13px;color:#26414d}
-input[type=range]{width:140px}
+#ui{position:fixed;top:12px;left:12px;background:rgba(255,255,255,.88);padding:10px 14px;border-radius:10px;font-size:13px;color:#26414d;z-index:10;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+input[type=range]{width:140px;vertical-align:middle}
 #ui b{color:#d32f2f}
 </style>
 <script type="importmap">
@@ -15,8 +15,154 @@ input[type=range]{width:140px}
 </script>
 </head>
 <body>
-<div id="ui">&#x425;&#x443;&#x440;&#x434; <input id="speed" type="range" min="0.2" max="2" step="0.1" value="1"/> <span id="spd">1.0x</span><br/>
-<b>&#x423;&#x43B;&#x430;&#x430;&#x43D;</b> = &#x430;&#x447;&#x430;&#x430;&#x43B;&#x430;&#x43B; &#x430;&#x432;&#x447; &#x431;&#x443;&#x439; &#x431;&#x443;&#x43B;&#x447;&#x438;&#x43D; (quadriceps, glutes)<br/>
-&#x427;&#x438;&#x440;&#x436; 360&#xB0; &#x44D;&#x440;&#x433;&#x4AF;&#x4AF;&#x43B;</div>
+<div id="ui">
+  Хурд <input id="speed" type="range" min="0.2" max="2" step="0.1" value="1"/> <span id="spd">1.0x</span><br/>
+  <b>Улаан</b> = ачаалал авч буй булчин (quadriceps, glutes)<br/>
+  Чирж 360° эргүүл
+</div>
 <script type="module">
-import * as THIERESFROM 'three';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xbfe3ee);
+
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+camera.position.set(2.4, 1.7, 3.2);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+document.body.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.target.set(0, 0.95, 0);
+
+const ambient = new THREE.AmbientLight(0xffffff, 0.75);
+scene.add(ambient);
+
+const dirLight = new THREE.DirectionalLight(0xffffff, 1.1);
+dirLight.position.set(3, 5, 4);
+scene.add(dirLight);
+
+const floor = new THREE.Mesh(
+  new THREE.CircleGeometry(4.5, 48),
+  new THREE.MeshStandardMaterial({ color: 0xa6d5e3, roughness: 0.9 })
+);
+floor.rotation.x = -Math.PI / 2;
+scene.add(floor);
+
+const neutralMat = new THREE.MeshStandardMaterial({ color: 0x455a64, roughness: 0.55 });
+const activeMat = new THREE.MeshStandardMaterial({ color: 0xd32f2f, roughness: 0.4 });
+const skinMat = new THREE.MeshStandardMaterial({ color: 0xf0c7a8, roughness: 0.6 });
+
+const root = new THREE.Group();
+scene.add(root);
+
+const pelvis = new THREE.Group();
+pelvis.position.set(0, 0.92, 0);
+root.add(pelvis);
+
+const glutesMesh = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.2, 0.24), activeMat);
+pelvis.add(glutesMesh);
+
+const torsoGroup = new THREE.Group();
+torsoGroup.position.set(0, 0.1, 0);
+pelvis.add(torsoGroup);
+
+const chestMesh = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.48, 0.22), neutralMat);
+chestMesh.position.set(0, 0.24, 0);
+torsoGroup.add(chestMesh);
+
+const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.13, 24, 24), skinMat);
+headMesh.position.set(0, 0.62, 0.02);
+torsoGroup.add(headMesh);
+
+const armGeo = new THREE.CylinderGeometry(0.045, 0.04, 0.46, 16);
+const leftArm = new THREE.Mesh(armGeo, neutralMat);
+leftArm.position.set(-0.24, 0.32, 0.14);
+leftArm.rotation.x = -0.8;
+torsoGroup.add(leftArm);
+
+const rightArm = new THREE.Mesh(armGeo, neutralMat);
+rightArm.position.set(0.24, 0.32, 0.14);
+rightArm.rotation.x = -0.8;
+torsoGroup.add(rightArm);
+
+function createLeg(xOffset) {
+  const hipPivot = new THREE.Group();
+  hipPivot.position.set(xOffset, 0.92, 0);
+  root.add(hipPivot);
+
+  const thighMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.07, 0.44, 20), activeMat);
+  thighMesh.position.set(0, -0.22, 0);
+  hipPivot.add(thighMesh);
+
+  const kneePivot = new THREE.Group();
+  kneePivot.position.set(0, -0.44, 0);
+  hipPivot.add(kneePivot);
+
+  const calfMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.05, 0.44, 20), neutralMat);
+  calfMesh.position.set(0, -0.22, 0);
+  kneePivot.add(calfMesh);
+
+  const footMesh = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.07, 0.26), neutralMat);
+  footMesh.position.set(0, -0.45, 0.05);
+  kneePivot.add(footMesh);
+
+  return { hipPivot, kneePivot, thighMesh };
+}
+
+const leftLeg = createLeg(-0.13);
+const rightLeg = createLeg(0.13);
+
+const speedInput = document.getElementById('speed');
+const spdLabel = document.getElementById('spd');
+let speed = parseFloat(speedInput.value) || 1.0;
+
+speedInput.addEventListener('input', () => {
+  speed = parseFloat(speedInput.value) || 1.0;
+  spdLabel.textContent = `${speed.toFixed(1)}x`;
+});
+
+let phase = 0;
+let lastTime = performance.now();
+
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dt = Math.min((now - lastTime) / 1000, 0.05);
+  lastTime = now;
+
+  phase += dt * speed * 1.8;
+  const depth = 0.5 * (1 - Math.cos(phase)); // 0 (зогсож буй) -> 1 (гүн суулт)
+
+  pelvis.position.y = 0.92 - depth * 0.36;
+  pelvis.position.z = -depth * 0.06;
+
+  torsoGroup.rotation.x = depth * 0.52;
+  headMesh.rotation.x = -depth * 0.32;
+
+  leftLeg.hipPivot.rotation.x = -depth * 1.15;
+  rightLeg.hipPivot.rotation.x = -depth * 1.15;
+
+  leftLeg.kneePivot.rotation.x = depth * 1.65;
+  rightLeg.kneePivot.rotation.x = depth * 1.65;
+
+  const intensity = 0.35 + depth * 0.65;
+  activeMat.emissive.setRGB(0.35 * intensity, 0.02 * intensity, 0.02 * intensity);
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>
