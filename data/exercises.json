@@ -1,0 +1,75 @@
+{
+  "version": "1.0.0",
+  "title": "Self-Care Гэрийн Дасгалын Сан",
+  "exercises": [
+    {
+      "id": "squat",
+      "name_mn": "Суулт (Squat)",
+      "name_en": "Bodyweight Squat",
+      "category": "lower_body",
+      "difficulty": "beginner",
+      "duration_sec": 45,
+      "reps": 12,
+      "target_muscles": ["quadriceps", "glutes"],
+      "secondary_muscles": ["hamstrings", "core"],
+      "prototype_path": "prototype/squat/index.html",
+      "default_speed": 1.0,
+      "instructions_mn": [
+        "Хөлийг мөрний хэмжээтэй зайтай авч зогсоно.",
+        "Өгзөгийг хойш чиглүүлэн аажим сууж, өвдөг хөлийн хурууны чиглэлд хөдөлнө.",
+        "Нурууг тэгш байлгаж, өсгийгөөр түлхэн анхны байрлалд эргэж босно."
+      ]
+    },
+    {
+      "id": "glute_bridge",
+      "name_mn": "Өгзөг өргөх дасгал (Glute Bridge)",
+      "name_en": "Glute Bridge",
+      "category": "lower_body",
+      "difficulty": "beginner",
+      "duration_sec": 40,
+      "reps": 15,
+      "target_muscles": ["glutes", "hamstrings"],
+      "secondary_muscles": ["core"],
+      "default_speed": 1.0,
+      "instructions_mn": [
+        "Дээш харж хэвтээд өвдгөө нугалж, ул тавхайг шаланд бүрэн тулна.",
+        "Өгзөг болон хэвлийг чангалж тааз өөд өргөнө.",
+        "Дээд цэгт 1 секунд бариад удаанаар доошлуулна."
+      ]
+    },
+    {
+      "id": "wall_sit",
+      "name_mn": "Хана налж суух (Wall Sit)",
+      "name_en": "Wall Sit",
+      "category": "endurance",
+      "difficulty": "beginner",
+      "duration_sec": 30,
+      "reps": null,
+      "target_muscles": ["quadriceps", "glutes"],
+      "secondary_muscles": ["calves"],
+      "default_speed": 1.0,
+      "instructions_mn": [
+        "Нурууг хананд бүрэн налж зогсоно.",
+        "Гуя шалтай бараг параллель болтол аажим доошилж байрлалаа барина.",
+        "Амьсгалаа жигд авч, хүзүү мөрийг сул тавина."
+      ]
+    },
+    {
+      "id": "standing_calf_raise",
+      "name_mn": "Өлмий дээр өргөгдөх (Calf Raise)",
+      "name_en": "Standing Calf Raise",
+      "category": "mobility_and_tone",
+      "difficulty": "beginner",
+      "duration_sec": 35,
+      "reps": 15,
+      "target_muscles": ["calves"],
+      "secondary_muscles": ["ankles"],
+      "default_speed": 1.0,
+      "instructions_mn": [
+        "Цэх зогсоод шаардлагатай бол хана эсвэл сандлын түшлэгээс хөнгөн тулна.",
+        "Өлмий дээрээ өргөгдөж шилбэний булчинг ажиллуулна.",
+        "Өсгийг шаланд бүрэн хүргэлгүй удаанаар буулгана."
+      ]
+    }
+  ]
+}
