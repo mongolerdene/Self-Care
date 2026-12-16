@@ -10,6 +10,7 @@ html,body{margin:0;height:100%;background:#f5f7fa;overflow:hidden;font-family:sy
 input[type=range]{width:140px;vertical-align:middle;accent-color:#ea580c}
 #ui b{color:#ea580c}
 .sub{color:#64748b;font-size:12px;margin-top:4px}
+#err{position:fixed;bottom:12px;left:12px;right:12px;background:#fef2f2;color:#991b1b;border:1px solid #fecaca;padding:10px 14px;border-radius:10px;font-size:12px;display:none;z-index:20}
 </style>
 <script type="importmap">
 {"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
@@ -21,23 +22,26 @@ input[type=range]{width:140px;vertical-align:middle;accent-color:#ea580c}
   <b>Улбар шар-улаан</b> = ачаалал авч буй булчин (quadriceps, glutes)
   <div class="sub">Чирж 360° эргүүл • Гүйлгэж ойртуул/холдуул</div>
 </div>
+<div id="err"></div>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const errBox = document.getElementById('err');
+window.addEventListener('error', (e) => {
+  errBox.style.display = 'block';
+  errBox.textContent = 'Алдаа: ' + e.message;
+});
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xf5f7fa);
 
 const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
-camera.position.set(1.9, 1.45, 2.75);
+camera.position.set(1.9, 1.45, 2.8);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 document.body.appendChild(renderer.domElement);
 
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -45,54 +49,41 @@ controls.enableDamping = true;
 controls.dampingFactor = 0.06;
 controls.target.set(0, 0.92, 0);
 
-// Зөөлөн студийн гэрэлтүүлэг
-const hemiLight = new THREE.HemisphereLight(0xffffff, 0xd8dee9, 1.15);
+// Студийн гэрэлтүүлэг
+const hemiLight = new THREE.HemisphereLight(0xffffff, 0xd8dee9, 1.2);
 hemiLight.position.set(0, 5, 0);
 scene.add(hemiLight);
 
-const keyLight = new THREE.DirectionalLight(0xffffff, 1.35);
+const keyLight = new THREE.DirectionalLight(0xffffff, 1.3);
 keyLight.position.set(2.8, 4.5, 3.2);
-keyLight.castShadow = true;
-keyLight.shadow.mapSize.set(1024, 1024);
-keyLight.shadow.camera.near = 0.5;
-keyLight.shadow.camera.far = 15;
-const d = 2.2;
-keyLight.shadow.camera.left = -d;
-keyLight.shadow.camera.right = d;
-keyLight.shadow.camera.top = d;
-keyLight.shadow.camera.bottom = -d;
-keyLight.shadow.bias = -0.0005;
 scene.add(keyLight);
 
-const rimLight = new THREE.DirectionalLight(0xe2e8f0, 0.65);
+const rimLight = new THREE.DirectionalLight(0xe2e8f0, 0.7);
 rimLight.position.set(-3, 2.5, -2.5);
 scene.add(rimLight);
 
-// Шал (зөөлөн сүүдэр хүлээн авах цайвар гадаргуу)
+// Шал
 const floor = new THREE.Mesh(
-  new THREE.CircleGeometry(4.5, 64),
-  new THREE.MeshStandardMaterial({ color: 0xeef2f6, roughness: 0.92, metalness: 0.02 })
+  new THREE.CircleGeometry(4.5, 48),
+  new THREE.MeshStandardMaterial({ color: 0xeef2f6, roughness: 0.9 })
 );
 floor.rotation.x = -Math.PI / 2;
-floor.receiveShadow = true;
 scene.add(floor);
 
-// Материалууд
 function makeAnatomyMat(hex) {
   return new THREE.MeshStandardMaterial({
     color: hex,
-    roughness: 0.44,
+    roughness: 0.45,
     metalness: 0.08
   });
 }
 
 const bodyMat = makeAnatomyMat(0xcbd2dc);
 const absMat = makeAnatomyMat(0xbec6d1);
-const shortsMat = new THREE.MeshStandardMaterial({ color: 0x222730, roughness: 0.78, metalness: 0.05 });
-const skinHeadMat = new THREE.MeshStandardMaterial({ color: 0xd8dbe0, roughness: 0.52, metalness: 0.05 });
-const footMat = new THREE.MeshStandardMaterial({ color: 0x9aa3b0, roughness: 0.65, metalness: 0.05 });
+const shortsMat = new THREE.MeshStandardMaterial({ color: 0x222730, roughness: 0.78 });
+const headMat = new THREE.MeshStandardMaterial({ color: 0xd8dbe0, roughness: 0.52 });
+const footMat = new THREE.MeshStandardMaterial({ color: 0x9aa3b0, roughness: 0.65 });
 
-// Ачаалал авдаг булчингуудын материалууд (суултын гүнээр өнгө шилжинэ)
 const activeMuscleMats = [
   makeAnatomyMat(0xcbd2dc),
   makeAnatomyMat(0xcbd2dc),
@@ -106,20 +97,11 @@ const restColor = new THREE.Color(0xcbd2dc);
 const activeColor = new THREE.Color(0xff5722);
 const activeEmissive = new THREE.Color(0xd84315);
 
-function enableShadows(group) {
-  group.traverse((obj) => {
-    if (obj.isMesh) {
-      obj.castShadow = true;
-      obj.receiveShadow = true;
-    }
-  });
-}
+const baseSphereGeo = new THREE.SphereGeometry(1, 20, 16);
 
-// Булчингийн хэлбэр өгөх туслах функц (сунасан эллипсоид / булчингийн багц)
 function createMuscleLobe(rx, ry, rz, mat, pos, rot = [0, 0, 0]) {
-  const geo = new THREE.SphereGeometry(1, 24, 20);
-  geo.scale(rx, ry, rz);
-  const mesh = new THREE.Mesh(geo, mat);
+  const mesh = new THREE.Mesh(baseSphereGeo, mat);
+  mesh.scale.set(rx, ry, rz);
   mesh.position.set(...pos);
   mesh.rotation.set(...rot);
   return mesh;
@@ -128,27 +110,22 @@ function createMuscleLobe(rx, ry, rz, mat, pos, rot = [0, 0, 0]) {
 const root = new THREE.Group();
 scene.add(root);
 
-// Аарцаг ба богино өмдний бүлэг
 const pelvis = new THREE.Group();
 pelvis.position.set(0, 0.92, 0);
 root.add(pelvis);
 
-// Богино өмдний суурь
-const shortsCore = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.165, 0.22, 28), shortsMat);
+const shortsCore = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.165, 0.22, 24), shortsMat);
 shortsCore.scale.set(1.12, 1, 0.78);
 pelvis.add(shortsCore);
 
-// Өгзөгний булчингууд (зүүн/баруун glutes - ачаалал авна)
 const gluteL = createMuscleLobe(0.085, 0.088, 0.095, activeMuscleMats[0], [-0.082, -0.02, -0.075], [0.1, -0.15, 0]);
 const gluteR = createMuscleLobe(0.085, 0.088, 0.095, activeMuscleMats[1], [0.082, -0.02, -0.075], [0.1, 0.15, 0]);
 pelvis.add(gluteL, gluteR);
 
-// Их бие (цээж, гэдэс, нуруу, толгой, гар)
 const torsoGroup = new THREE.Group();
 torsoGroup.position.set(0, 0.1, 0);
 pelvis.add(torsoGroup);
 
-// Хэвлийн суурь ба гэдэсний булчингийн товойлтууд
 const abdomenCore = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.145, 0.24, 24), bodyMat);
 abdomenCore.position.set(0, 0.11, 0);
 abdomenCore.scale.set(1.08, 1, 0.72);
@@ -161,8 +138,7 @@ for (let row = 0; row < 3; row++) {
   torsoGroup.add(absL, absR);
 }
 
-// Цээжний хэсэг (pectorals)
-const chestBase = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.155, 0.25, 28), bodyMat);
+const chestBase = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.155, 0.25, 24), bodyMat);
 chestBase.position.set(0, 0.34, 0.005);
 chestBase.scale.set(1.16, 1, 0.76);
 torsoGroup.add(chestBase);
@@ -173,8 +149,7 @@ const trapL = createMuscleLobe(0.075, 0.042, 0.065, bodyMat, [-0.085, 0.46, -0.0
 const trapR = createMuscleLobe(0.075, 0.042, 0.065, bodyMat, [0.085, 0.46, -0.02], [0.1, 0, -0.25]);
 torsoGroup.add(pecL, pecR, trapL, trapR);
 
-// Хүзүү ба толгой
-const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.068, 0.1, 20), bodyMat);
+const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.068, 0.1, 18), bodyMat);
 neck.position.set(0, 0.49, 0.005);
 torsoGroup.add(neck);
 
@@ -182,4 +157,141 @@ const headGroup = new THREE.Group();
 headGroup.position.set(0, 0.63, 0.015);
 torsoGroup.add(headGroup);
 
-const cranium = new THREE.Mesh(new
+const cranium = createMuscleLobe(0.106, 0.124, 0.117, headMat, [0, 0, 0]);
+const jaw = createMuscleLobe(0.078, 0.055, 0.085, headMat, [0, -0.055, 0.022]);
+headGroup.add(cranium, jaw);
+
+function createArm(side) {
+  const s = side === 'left' ? -1 : 1;
+  const shoulderPivot = new THREE.Group();
+  shoulderPivot.position.set(s * 0.225, 0.41, 0.005);
+  torsoGroup.add(shoulderPivot);
+
+  const deltoid = createMuscleLobe(0.068, 0.072, 0.072, bodyMat, [s * 0.01, -0.01, 0]);
+  shoulderPivot.add(deltoid);
+
+  const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.044, 0.26, 18), bodyMat);
+  upperArm.position.set(s * 0.015, -0.14, 0);
+  upperArm.rotation.z = s * 0.08;
+  shoulderPivot.add(upperArm);
+
+  const bicep = createMuscleLobe(0.042, 0.075, 0.044, bodyMat, [s * 0.018, -0.13, 0.032]);
+  const tricep = createMuscleLobe(0.042, 0.078, 0.046, bodyMat, [s * 0.015, -0.135, -0.034]);
+  shoulderPivot.add(bicep, tricep);
+
+  const elbowPivot = new THREE.Group();
+  elbowPivot.position.set(s * 0.025, -0.27, 0);
+  shoulderPivot.add(elbowPivot);
+
+  const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.033, 0.24, 18), bodyMat);
+  forearm.position.set(0, -0.12, 0);
+  elbowPivot.add(forearm);
+
+  const hand = createMuscleLobe(0.034, 0.048, 0.024, headMat, [0, -0.255, 0.01]);
+  elbowPivot.add(hand);
+
+  return { shoulderPivot, elbowPivot };
+}
+
+const leftArm = createArm('left');
+const rightArm = createArm('right');
+leftArm.shoulderPivot.rotation.set(-0.65, 0, -0.12);
+leftArm.elbowPivot.rotation.x = -0.55;
+rightArm.shoulderPivot.rotation.set(-0.65, 0, 0.12);
+rightArm.elbowPivot.rotation.x = -0.55;
+
+function createLeg(xOffset, quadMatL, quadMatR) {
+  const hipPivot = new THREE.Group();
+  hipPivot.position.set(xOffset, 0.90, 0);
+  root.add(hipPivot);
+
+  const shortHem = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.102, 0.13, 20), shortsMat);
+  shortHem.position.set(0, -0.06, 0);
+  hipPivot.add(shortHem);
+
+  const thighCore = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.074, 0.42, 20), quadMatL);
+  thighCore.position.set(0, -0.22, 0);
+  hipPivot.add(thighCore);
+
+  const quadFront = createMuscleLobe(0.056, 0.145, 0.052, quadMatL, [0, -0.22, 0.058], [0.06, 0, 0]);
+  const quadOuter = createMuscleLobe(0.048, 0.15, 0.055, quadMatR, [xOffset < 0 ? -0.055 : 0.055, -0.22, 0.015], [0, 0, xOffset < 0 ? 0.08 : -0.08]);
+  hipPivot.add(quadFront, quadOuter);
+
+  const kneePivot = new THREE.Group();
+  kneePivot.position.set(0, -0.44, 0);
+  hipPivot.add(kneePivot);
+
+  const kneecap = createMuscleLobe(0.042, 0.046, 0.032, bodyMat, [0, 0.005, 0.062]);
+  kneePivot.add(kneecap);
+
+  const calfCore = new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.046, 0.42, 20), bodyMat);
+  calfCore.position.set(0, -0.21, 0);
+  kneePivot.add(calfCore);
+
+  const calfBack = createMuscleLobe(0.054, 0.12, 0.052, bodyMat, [0, -0.14, -0.045]);
+  kneePivot.add(calfBack);
+
+  const foot = createMuscleLobe(0.052, 0.036, 0.115, footMat, [0, -0.435, 0.045]);
+  kneePivot.add(foot);
+
+  return { hipPivot, kneePivot };
+}
+
+const leftLeg = createLeg(-0.125, activeMuscleMats[2], activeMuscleMats[3]);
+const rightLeg = createLeg(0.125, activeMuscleMats[4], activeMuscleMats[5]);
+
+const speedInput = document.getElementById('speed');
+const spdLabel = document.getElementById('spd');
+let speed = parseFloat(speedInput.value) || 1.0;
+
+speedInput.addEventListener('input', () => {
+  speed = parseFloat(speedInput.value) || 1.0;
+  spdLabel.textContent = `${speed.toFixed(1)}x`;
+});
+
+let phase = 0;
+let lastTime = performance.now();
+
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dt = Math.min((now - lastTime) / 1000, 0.05);
+  lastTime = now;
+
+  phase += dt * speed * 1.75;
+  const depth = 0.5 * (1 - Math.cos(phase));
+
+  pelvis.position.y = 0.92 - depth * 0.36;
+  pelvis.position.z = -depth * 0.065;
+
+  torsoGroup.rotation.x = depth * 0.5;
+  headGroup.rotation.x = -depth * 0.28;
+
+  leftArm.shoulderPivot.rotation.x = -0.65 - depth * 0.35;
+  rightArm.shoulderPivot.rotation.x = -0.65 - depth * 0.35;
+
+  leftLeg.hipPivot.rotation.x = -depth * 1.15;
+  rightLeg.hipPivot.rotation.x = -depth * 1.15;
+
+  leftLeg.kneePivot.rotation.x = depth * 1.65;
+  rightLeg.kneePivot.rotation.x = depth * 1.65;
+
+  const load = Math.pow(depth, 0.85);
+  for (let i = 0; i < activeMuscleMats.length; i++) {
+    activeMuscleMats[i].color.copy(restColor).lerp(activeColor, load);
+    activeMuscleMats[i].emissive.copy(activeEmissive).multiplyScalar(load * 0.28);
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>
